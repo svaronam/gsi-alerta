@@ -64,6 +64,8 @@ CONFIG_DEFECTO = {
     "pi_agent": "http://127.0.0.1:8790",
     "pi_agent_bot": "gsialerta.service",
 }
+# avisos clave: en el móvil (Pi Monitor) suenan como un despertador aunque esté en silencio
+ALARMA_PIMONITOR = {"resultado", "publicado", "prueba_resultado"}
 PRIO_PIMONITOR = {"resultado": 5, "publicado": 5, "prueba_resultado": 5, "error": 4, "novedad": 3,
                   "prueba": 3, "info": 2}
 
@@ -482,7 +484,8 @@ class Bot:
         msg = texto + (f"\n{url}" if url and tipo != "error" else "")
         threading.Thread(target=self.pimonitor, daemon=True, args=(
             "/api/evento", {"titulo": titulo, "msg": msg,
-                            "prio": PRIO_PIMONITOR.get(tipo, 3), "cat": "opos"})).start()
+                            "prio": PRIO_PIMONITOR.get(tipo, 3), "cat": "opos",
+                            "alarma": tipo in ALARMA_PIMONITOR})).start()
 
     def eventos_desde(self, desde: int) -> list:
         return [e for e in self.estado["eventos"] if e["id"] > desde]
